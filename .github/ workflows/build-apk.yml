@@ -1,0 +1,26 @@
+name: Build NhiCute APK
+on: workflow_dispatch
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Giai nen du an
+        run: |
+          unzip -o "*.zip" -d project_src
+          GRADLE_DIR=$(find project_src -name "gradlew" -exec dirname {} \; | head -n 1)
+          echo "GRADLE_DIR=$GRADLE_DIR" >> $GITHUB_ENV
+      - uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+      - name: Build APK
+        working-directory: ${{ env.GRADLE_DIR }}
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug
+      - uses: actions/upload-artifact@v4
+        with:
+          name: NhiCute-APK
+          path: ${{ env.GRADLE_DIR }}/app/build/outputs/apk/debug/*.apk
